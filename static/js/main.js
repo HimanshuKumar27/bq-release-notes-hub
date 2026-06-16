@@ -49,6 +49,12 @@ const toast = document.getElementById('toast');
 const toastMessage = document.getElementById('toast-message');
 const toastIcon = document.getElementById('toast-icon');
 
+// Theme & Export Elements
+const themeToggle = document.getElementById('theme-toggle');
+const moonIcon = document.getElementById('moon-icon');
+const sunIcon = document.getElementById('sun-icon');
+const exportCsvBtn = document.getElementById('export-csv-btn');
+
 // --- EVENT LISTENERS ---
 document.addEventListener('DOMContentLoaded', () => {
     console.log("BQ Release Notes: DOMContentLoaded event fired.");
@@ -90,6 +96,17 @@ document.addEventListener('DOMContentLoaded', () => {
             tweetModal.addEventListener('click', (e) => {
                 if (e.target === tweetModal) closeTweetModal();
             });
+        }
+        
+        // Theme switcher init
+        initTheme();
+        if (themeToggle) {
+            themeToggle.addEventListener('change', handleThemeToggle);
+        }
+        
+        // Export CSV button
+        if (exportCsvBtn) {
+            exportCsvBtn.addEventListener('click', exportToCSV);
         }
     } catch (e) {
         console.error("Error during DOMContentLoaded initialization:", e);
@@ -517,4 +534,85 @@ function highlightHTML(htmlString, query) {
 
 function escapeRegExp(string) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// --- THEME SWITCHER HELPER FUNCTIONS ---
+function initTheme() {
+    try {
+        const savedTheme = localStorage.getItem('bq_theme') || 'dark';
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-mode');
+            if (themeToggle) themeToggle.checked = true;
+            if (moonIcon) moonIcon.classList.remove('active');
+            if (sunIcon) sunIcon.classList.add('active');
+        } else {
+            document.body.classList.remove('light-mode');
+            if (themeToggle) themeToggle.checked = false;
+            if (moonIcon) moonIcon.classList.add('active');
+            if (sunIcon) sunIcon.classList.remove('active');
+        }
+    } catch (e) {
+        console.error("Failed to initialize theme from localStorage:", e);
+    }
+}
+
+function handleThemeToggle(e) {
+    const isLightMode = e.target.checked;
+    console.log(`BQ Release Notes: Theme toggled. Light mode = ${isLightMode}`);
+    
+    // Add smooth CSS transition for colors/backgrounds
+    document.body.style.transition = 'background-color 0.3s ease, color 0.3s ease';
+    
+    if (isLightMode) {
+        document.body.classList.add('light-mode');
+        if (moonIcon) moonIcon.classList.remove('active');
+        if (sunIcon) sunIcon.classList.add('active');
+        try {
+            localStorage.setItem('bq_theme', 'light');
+        } catch (err) {
+            console.error(err);
+        }
+    } else {
+        document.body.classList.remove('light-mode');
+        if (moonIcon) moonIcon.classList.add('active');
+        if (sunIcon) sunIcon.classList.remove('active');
+        try {
+            localStorage.setItem('bq_theme', 'dark');
+        } catch (err) {
+            console.error(err);
+        }
+    }
+}
+
+// --- CSV EXPORT HELPER FUNCTION ---
+function exportToCSV() {
+    console.log("BQ Release Notes: Exporting filtered notes to CSV...");
+    if (filteredNotes.length === 0) {
+        showToast('No notes available to export.', 'error');
+        return;
+    }
+    
+    const headers = ['Date', 'Type', 'Content', 'Link'];
+    const csvRows = [headers.join(',')];
+    
+    filteredNotes.forEach(note => {
+        const date = `"${note.date.replace(/"/g, '""')}"`;
+        const type = `"${note.type.replace(/"/g, '""')}"`;
+        const text = `"${note.text.replace(/"/g, '""')}"`;
+        const link = `"${note.link.replace(/"/g, '""')}"`;
+        csvRows.push([date, type, text, link].join(','));
+    });
+    
+    const csvString = csvRows.join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `bigquery_release_notes_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    
+    link.click();
+    document.body.removeChild(link);
+    showToast('Exported CSV successfully!', 'success');
 }
