@@ -33,10 +33,22 @@
                 </div>
             </div>
             <div class="header-right">
+                <div class="theme-switch-wrapper">
+                    <i class="fa-solid fa-moon theme-icon moon-icon active" id="moon-icon"></i>
+                    <label class="theme-switch" for="theme-toggle" title="Toggle Light/Dark Mode">
+                        <input type="checkbox" id="theme-toggle">
+                        <span class="slider round"></span>
+                    </label>
+                    <i class="fa-solid fa-sun theme-icon sun-icon" id="sun-icon"></i>
+                </div>
                 <div class="status-info" id="status-info">
                     <span class="status-dot"></span>
                     <span id="status-text">Loading feed...</span>
                 </div>
+                <button class="btn btn-secondary" id="export-csv-btn" title="Export current list to CSV">
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span>Export CSV</span>
+                </button>
                 <button class="btn btn-primary" id="refresh-btn">
                     <i class="fa-solid fa-rotate" id="refresh-icon"></i>
                     <span>Refresh</span>
