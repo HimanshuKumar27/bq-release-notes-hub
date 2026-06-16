@@ -1001,3 +1001,213 @@ body {
         transform: translateY(0);
     }
 }
+
+/* --- THEME TOGGLE SWITCH STYLING --- */
+.theme-switch-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 0.4rem 0.75rem;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+}
+
+.theme-icon {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    transition: var(--transition-smooth);
+}
+
+.theme-icon.active {
+    color: var(--color-change);
+}
+
+.theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 36px;
+    height: 18px;
+}
+
+.theme-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #374151;
+    transition: var(--transition-smooth);
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 12px;
+    width: 12px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    transition: var(--transition-smooth);
+}
+
+input:checked + .slider {
+    background-color: var(--color-primary);
+}
+
+input:checked + .slider:before {
+    transform: translateX(18px);
+}
+
+.slider.round {
+    border-radius: 20px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
+}
+
+/* --- LIGHT MODE VARIABLE OVERRIDES --- */
+body.light-mode {
+    --bg-base: #f8fafc;
+    --bg-surface: rgba(255, 255, 255, 0.75);
+    --bg-surface-hover: rgba(255, 255, 255, 0.95);
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-color-hover: rgba(99, 102, 241, 0.4);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    
+    --color-primary-light: rgba(99, 102, 241, 0.08);
+    
+    --color-feature-bg: rgba(6, 182, 212, 0.08);
+    --color-feature-border: rgba(6, 182, 212, 0.2);
+    
+    --color-change-bg: rgba(234, 179, 8, 0.06);
+    --color-change-border: rgba(234, 179, 8, 0.2);
+    
+    --color-issue-bg: rgba(244, 63, 94, 0.08);
+    --color-issue-border: rgba(244, 63, 94, 0.2);
+    
+    --color-other-bg: rgba(168, 85, 247, 0.06);
+    --color-other-border: rgba(168, 85, 247, 0.2);
+}
+
+/* Specific elements that need structural colors adjusted in light mode */
+body.light-mode .app-title {
+    background: linear-gradient(135deg, #0f172a 40%, #4338ca 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.light-mode .glow-bg {
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.06) 0%, rgba(6, 182, 212, 0.02) 50%, transparent 100%);
+}
+
+body.light-mode .search-wrapper input {
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.03);
+}
+
+body.light-mode .search-wrapper input:focus {
+    background: #ffffff;
+}
+
+body.light-mode .filter-pill {
+    background: rgba(255, 255, 255, 0.8);
+}
+
+body.light-mode .filter-pill:hover {
+    background: #ffffff;
+}
+
+body.light-mode .filter-pill.active {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+}
+
+body.light-mode .theme-switch-wrapper {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+body.light-mode .slider {
+    background-color: #cbd5e1;
+}
+
+body.light-mode .status-info {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+body.light-mode .skeleton-card {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+body.light-mode .skeleton-badge, 
+body.light-mode .skeleton-line, 
+body.light-mode .skeleton-btn {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+body.light-mode .modal {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.15);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12), 0 0 30px rgba(99, 102, 241, 0.04);
+}
+
+body.light-mode .modal-header h2, 
+body.light-mode .modal-title-icon,
+body.light-mode .modal-close {
+    color: #0f172a;
+}
+
+body.light-mode .modal-close:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .note-context {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+body.light-mode .tweet-textarea-wrapper {
+    background: rgba(0, 0, 0, 0.01);
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+body.light-mode .tweet-textarea-wrapper textarea {
+    color: #0f172a;
+}
+
+body.light-mode .modal-footer {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+body.light-mode .empty-state {
+    background: var(--bg-surface);
+}
+
+body.light-mode .card-body code {
+    background: rgba(0, 0, 0, 0.05);
+    color: #0f172a;
+}
+
+body.light-mode .toast {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #0f172a;
+}
+
+body.light-mode .toast-message {
+    color: #0f172a;
+}
+
+body.light-mode .bookmark-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
