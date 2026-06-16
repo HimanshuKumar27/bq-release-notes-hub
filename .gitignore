@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+feed_sample.xml
+fetch_sample.py
+test_parse.py

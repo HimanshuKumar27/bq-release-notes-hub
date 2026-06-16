@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View and tweet Google BigQuery release notes in a sleek, interactive dashboard.">
+    <title>BigQuery Release Notes Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-database"></i>
+                        <span class="logo-badge">BQ</span>
+                    </div>
+                    <div>
+                        <h1 class="app-title">BigQuery Release Notes</h1>
+                        <p class="app-subtitle">Stay updated with the latest Google BigQuery improvements, features, and fixes.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-info" id="status-info">
+                    <span class="status-dot"></span>
+                    <span id="status-text">Loading feed...</span>
+                </div>
+                <button class="btn btn-primary" id="refresh-btn">
+                    <i class="fa-solid fa-rotate" id="refresh-icon"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- FILTERS & SEARCH -->
+        <section class="controls-section">
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search updates (e.g. Gemini, partition, JDBC)..." autocomplete="off">
+                <button id="clear-search-btn" class="clear-search-btn" style="display: none;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="filter-pills" id="filter-pills">
+                <button class="filter-pill active" data-filter="all">All Updates</button>
+                <button class="filter-pill" data-filter="feature">
+                    <span class="dot dot-feature"></span> Features
+                </button>
+                <button class="filter-pill" data-filter="change">
+                    <span class="dot dot-change"></span> Changes
+                </button>
+                <button class="filter-pill" data-filter="issue">
+                    <span class="dot dot-issue"></span> Issues
+                </button>
+                <button class="filter-pill" data-filter="other">
+                    <span class="dot dot-other"></span> Others
+                </button>
+                <button class="filter-pill" data-filter="starred" id="starred-filter-pill">
+                    <i class="fa-solid fa-star" style="color: #eab308;"></i> Starred (<span id="starred-count">0</span>)
+                </button>
+            </div>
+        </section>
+
+        <!-- MAIN CONTENT -->
+        <main class="content-area">
+            <!-- Loading Skeleton -->
+            <div class="loading-skeleton-grid" id="loading-skeleton">
+                <div class="skeleton-card">
+                    <div class="skeleton-header">
+                        <div class="skeleton-badge"></div>
+                        <div class="skeleton-badge"></div>
+                    </div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-footer">
+                        <div class="skeleton-btn"></div>
+                        <div class="skeleton-btn"></div>
+                    </div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-header">
+                        <div class="skeleton-badge"></div>
+                        <div class="skeleton-badge"></div>
+                    </div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-footer">
+                        <div class="skeleton-btn"></div>
+                        <div class="skeleton-btn"></div>
+                    </div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-header">
+                        <div class="skeleton-badge"></div>
+                        <div class="skeleton-badge"></div>
+                    </div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-footer">
+                        <div class="skeleton-btn"></div>
+                        <div class="skeleton-btn"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Grid -->
+            <div class="notes-grid" id="notes-grid" style="display: none;"></div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <div class="empty-icon">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                </div>
+                <h3 class="empty-title">No release notes found</h3>
+                <p class="empty-subtitle">Try refining your search terms or selecting a different category filter.</p>
+                <button class="btn btn-secondary" id="reset-filters-btn">Reset Filters</button>
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>BigQuery Release Notes Hub &copy; 2026. Data fetched from Google Cloud Feeds.</p>
+            <p>Built with Flask &amp; Vanilla Web Technologies.</p>
+        </footer>
+    </div>
+
+    <!-- TWEET COMPOSE MODAL -->
+    <div class="modal-overlay" id="tweet-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title-area">
+                    <i class="fa-brands fa-x-twitter modal-title-icon"></i>
+                    <h2>Compose Tweet</h2>
+                </div>
+                <button class="modal-close" id="modal-close-btn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="note-context">
+                    <span class="context-label">Context Update:</span>
+                    <p id="modal-note-preview"></p>
+                </div>
+                
+                <div class="tweet-textarea-wrapper">
+                    <textarea id="tweet-text" rows="6" placeholder="What's happening?"></textarea>
+                    <div class="tweet-meta">
+                        <span class="char-count" id="char-counter">0 / 280</span>
+                    </div>
+                </div>
+                
+                <div class="tweet-suggestions">
+                    <span class="suggestion-label"><i class="fa-regular fa-lightbulb"></i> Tip:</span>
+                    <span class="suggestion-text">You can edit the text before sending. Keep it under 280 characters to fit on X/Twitter.</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="modal-cancel-btn">Cancel</button>
+                <button class="btn btn-twitter" id="modal-tweet-btn">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    <span>Post to X</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast">
+        <i class="fa-solid fa-circle-check toast-icon" id="toast-icon"></i>
+        <span class="toast-message" id="toast-message">Success!</span>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
